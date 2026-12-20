@@ -1,0 +1,16 @@
+{
+ "n": 200,
+ "k": 10,
+ "seed": 2026,
+ "models": [
+  "Qwen/Qwen2.5-3B-Instruct",
+  "HuggingFaceTB/SmolLM3-3B",
+  "microsoft/Phi-4-mini-instruct"
+ ],
+ "files": {
+  "NSL-KDD": "KDDTrain+.txt",
+  "UNSW-NB15": "UNSW_NB15_training-set.csv",
+  "CIC-IDS2017": "Monday-WorkingHours.pcap_ISCX.csv"
+ },
+ "minutes": 307.8
+}

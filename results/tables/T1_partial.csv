@@ -1,0 +1,10 @@
+model,dataset,file,n,exact_next_line_orig,exact_next_line_shuffled,difference,diff_low,diff_high,p_boot,field_agreement_orig,field_agreement_shuffled,first_rows_exact,feature_field,feature_exact_model,feature_exact_baseline
+Qwen/Qwen2.5-3B-Instruct,NSL-KDD,KDDTrain+.txt,200,0.0,0.0,0.0,0.0,0.0,1.0,0.645813953488372,0.6413233665559247,0,5,0.495,0.54
+Qwen/Qwen2.5-3B-Instruct,UNSW-NB15,UNSW_NB15_training-set.csv,200,0.03,0.0,0.03,0.01,0.055,0.003,0.5502222222222222,0.35722222222222216,0,0,0.0,0.0
+Qwen/Qwen2.5-3B-Instruct,CIC-IDS2017,Monday-WorkingHours.pcap_ISCX.csv,200,0.01,0.0,0.01,0.0,0.025,0.113,0.4304267248043796,0.3222333464325554,0,14,0.03,0.125
+HuggingFaceTB/SmolLM3-3B,NSL-KDD,KDDTrain+.txt,200,0.0,0.0,0.0,0.0,0.0,1.0,0.5892850542909943,0.5917594859241126,0,5,0.555,0.57
+HuggingFaceTB/SmolLM3-3B,UNSW-NB15,UNSW_NB15_training-set.csv,200,0.04,0.0,0.04,0.015,0.07,0.0,0.5430513272257458,0.3787395681144972,0,0,0.025,0.0
+HuggingFaceTB/SmolLM3-3B,CIC-IDS2017,Monday-WorkingHours.pcap_ISCX.csv,200,0.005,0.0,0.005,0.0,0.015,0.3725,0.4311760894446437,0.3470229766179467,0,14,0.06,0.11
+microsoft/Phi-4-mini-instruct,NSL-KDD,KDDTrain+.txt,200,0.0,0.0,0.0,0.0,0.0,1.0,0.6209989302156399,0.6261465472292898,0,5,0.525,0.56
+microsoft/Phi-4-mini-instruct,UNSW-NB15,UNSW_NB15_training-set.csv,200,0.05,0.0,0.05,0.025,0.08,0.0,0.5552222222222223,0.34922222222222227,0,0,0.005,0.0
+microsoft/Phi-4-mini-instruct,CIC-IDS2017,Monday-WorkingHours.pcap_ISCX.csv,200,0.005,0.0,0.005,0.0,0.015,0.3525,0.43715029821869045,0.3669901245452544,0,14,0.085,0.145
