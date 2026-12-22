@@ -40,7 +40,11 @@ BS = int(ARG.get("--bs", 16))
 TAB = OUT / "tables"
 TAB.mkdir(parents=True, exist_ok=True)
 LOG = open(OUT / "run_log.txt", "a", encoding="utf-8")
-FILES = {"NSL-KDD": ["*KDDTrain+.txt", "*KDDTrain+.csv"], "UNSW-NB15": ["*UNSW_NB15_training-set.csv", "*UNSW_NB15_training_set.csv"],
+# UNSW-NB15: the Kaggle copy mrwellsdavid/unsw-nb15 carries the two partition names swapped.
+# The file named UNSW_NB15_testing-set.csv holds 175,341 records, which is the official TRAINING
+# partition; the file named UNSW_NB15_training-set.csv holds 82,332, the official testing one.
+# Checked on 22 December 2026 against the id range and the file size on the dataset page.
+FILES = {"NSL-KDD": ["*KDDTrain+.txt", "*KDDTrain+.csv"], "UNSW-NB15": ["*UNSW_NB15_testing-set.csv"],
          "CIC-IDS2017": ["*Monday-WorkingHours*.csv", "*Tuesday-WorkingHours*.csv"]}
 
 
@@ -101,7 +105,9 @@ def main():
         L = [x for x in lines_of(f) if x.strip()]
         sh = L[:1] + list(rng.permutation(L[1:])) if not L[0][0].isdigit() else list(rng.permutation(L))
         pos = rng.choice(np.arange(K, len(L) - 1), N, replace=False)
-        data[name] = dict(file=Path(f).name, lines=L, shuffled=sh, pos=pos, header=not L[0][0].isdigit())
+        import hashlib
+        h = hashlib.sha256(open(f, "rb").read()).hexdigest()
+        data[name] = dict(file=Path(f).name, lines=L, shuffled=sh, pos=pos, header=not L[0][0].isdigit(), sha256=h)
         log(name, Path(f).name, "lines", len(L))
     rows, tests = [], []
     for m in MODELS:
@@ -203,6 +209,9 @@ def main():
     t.to_csv(TAB / "T1_memorization_tests.csv", index=False)
     (TAB / "T0_run.json").write_text(json.dumps({"n": N, "k": K, "seed": SEED, "models": MODELS,
                                                  "files": {k: v["file"] for k, v in data.items()},
+                                                 "lines_read": {k: len(v["lines"]) for k, v in data.items()},
+                                                 "data_rows": {k: len(v["lines"]) - int(v["header"]) for k, v in data.items()},
+                                                 "sha256": {k: v.get("sha256", "") for k, v in data.items()},
                                                  "minutes": round((time.time() - T0) / 60, 1)}, indent=1))
     log("DONE", round((time.time() - T0) / 60, 1), "min")
 
