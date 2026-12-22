@@ -31,12 +31,13 @@ import numpy as np
 import pandas as pd
 
 T0 = time.time()
-OUT = Path(sys.argv[1])
+_a1 = sys.argv[1] if len(sys.argv) > 1 else ""
+OUT = Path(_a1) if _a1 and not _a1.startswith("-") else Path("/kaggle/working/out")
 ARG = {a: sys.argv[i + 1] for i, a in enumerate(sys.argv) if a.startswith("--") and i + 1 < len(sys.argv)}
 N = int(ARG.get("--n", 200))
 MODELS = ARG.get("--models", "Qwen/Qwen2.5-3B-Instruct,HuggingFaceTB/SmolLM3-3B,microsoft/Phi-4-mini-instruct").split(",")
 K, SEED, BOOT = 10, 2026, 2000
-BS = int(ARG.get("--bs", 16))
+BS = int(ARG.get("--bs", 8))   # R-84: 16 ran out of memory on CIC-IDS2017
 TAB = OUT / "tables"
 TAB.mkdir(parents=True, exist_ok=True)
 LOG = open(OUT / "run_log.txt", "a", encoding="utf-8")
@@ -95,9 +96,9 @@ def holm(p):
 def main():
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
-    rng = np.random.default_rng(SEED)
     data = {}
-    for name, pats in FILES.items():
+    for _i, (name, pats) in enumerate(FILES.items()):
+        rng = np.random.default_rng([SEED, _i])
         f = find(pats)
         if f is None:
             log(name, "LEFT OUT: file not found")
@@ -109,6 +110,15 @@ def main():
         h = hashlib.sha256(open(f, "rb").read()).hexdigest()
         data[name] = dict(file=Path(f).name, lines=L, shuffled=sh, pos=pos, header=not L[0][0].isdigit(), sha256=h)
         log(name, Path(f).name, "lines", len(L))
+    def _run_record(extra=None):
+        d = {"n": N, "k": K, "seed": SEED, "bs": BS, "models": MODELS,
+             "files": {k: v["file"] for k, v in data.items()},
+             "lines_read": {k: len(v["lines"]) for k, v in data.items()},
+             "data_rows": {k: len(v["lines"]) - int(v["header"]) for k, v in data.items()},
+             "sha256": {k: v.get("sha256", "") for k, v in data.items()}}
+        d.update(extra or {})
+        (TAB / "T0_run.json").write_text(json.dumps(d, indent=1))
+    _run_record({"complete": False})
     rows, tests = [], []
     for m in MODELS:
         tok = AutoTokenizer.from_pretrained(m)
@@ -207,12 +217,7 @@ def main():
     t = pd.DataFrame(rows)
     t["p_holm"] = holm(t["p_boot"].to_numpy())
     t.to_csv(TAB / "T1_memorization_tests.csv", index=False)
-    (TAB / "T0_run.json").write_text(json.dumps({"n": N, "k": K, "seed": SEED, "models": MODELS,
-                                                 "files": {k: v["file"] for k, v in data.items()},
-                                                 "lines_read": {k: len(v["lines"]) for k, v in data.items()},
-                                                 "data_rows": {k: len(v["lines"]) - int(v["header"]) for k, v in data.items()},
-                                                 "sha256": {k: v.get("sha256", "") for k, v in data.items()},
-                                                 "minutes": round((time.time() - T0) / 60, 1)}, indent=1))
+    _run_record({"complete": True, "minutes": round((time.time() - T0) / 60, 1)})
     log("DONE", round((time.time() - T0) / 60, 1), "min")
 
 
