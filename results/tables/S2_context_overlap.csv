@@ -1,0 +1,4 @@
+dataset,lines,positions,target_in_context_exact,target_in_context_without_first_field,copy_previous_and_increment
+NSL-KDD,125973,200,0,0,0
+UNSW-NB15,82333,200,0,33,6
+CIC-IDS2017,300000,200,1,3,0
